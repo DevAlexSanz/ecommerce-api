@@ -20,5 +20,20 @@ model User {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  userSessions UserSession[]
+
   @@map("users")
+}
+
+model UserSession {
+  id           String    @id @default(cuid())
+  refreshToken String    @unique @map("refresh_token")
+  userId       String    @map("user_id")
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("user_sessions")
 }
