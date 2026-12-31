@@ -1,7 +1,8 @@
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
-import { Logger } from '@nestjs/common';
+
+import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -19,6 +20,14 @@ async function bootstrap() {
   app.enableCors({
     origin: origins,
   });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   await app.listen(port, () => {
     logger.log(`Server listening and running on port: ${port}`);
