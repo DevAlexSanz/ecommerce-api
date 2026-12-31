@@ -6,10 +6,19 @@ import { Logger } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  const logger = new Logger('Server');
+
   const config = app.get(ConfigService);
   const port = config.getOrThrow<number>('PORT');
 
-  const logger = new Logger('Server');
+  const origins = config
+    .getOrThrow<string>('CORS_ORIGINS')
+    .split(',')
+    .map((origin) => origin.trim());
+
+  app.enableCors({
+    origin: origins,
+  });
 
   await app.listen(port, () => {
     logger.log(`Server listening and running on port: ${port}`);
